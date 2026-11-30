@@ -46,6 +46,15 @@ for agent_file in "$HOME/.dotfiles/claude/agents"/* "$HOME/.dotfiles/claude/loca
   agent_name=$(basename "$agent_file")
   ln -nfs "$agent_file" "$HOME/.claude/agents/$agent_name"
 done
+mkdir -p "$HOME/.claude/skills"
+claude_skill_skip=" auto-learn "
+for skill_dir in "$HOME/.dotfiles/opencode/skills"/*/ "$HOME/.dotfiles/opencode/local/skills"/*/; do
+  [ -d "$skill_dir" ] || continue
+  [ ! -d "${skill_dir}.git" ] || continue
+  skill_name=$(basename "$skill_dir")
+  case "$claude_skill_skip" in *" $skill_name "*) continue ;; esac
+  ln -nfs "${skill_dir%/}" "$HOME/.claude/skills/$skill_name"
+done
 
 # OpenCode config symlink
 echo "🔗 Linking OpenCode config"
@@ -93,6 +102,8 @@ for skill_dir in "$HOME/.dotfiles/opencode/skills"/*/ "$HOME/.dotfiles/opencode/
     opencode_skill_setup_hints+=("  ${skill_name}: run \`/${skill_name} bootstrap\` inside opencode")
   fi
 done
+
+echo "💡 Skills from other checkouts: link each one into ~/.config/opencode/skills and ~/.claude/skills"
 
 if [ "${#opencode_skill_setup_hints[@]}" -gt 0 ]; then
   echo "💡 Some OpenCode skills need one-time setup:"
